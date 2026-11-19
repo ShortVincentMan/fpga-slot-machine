@@ -1,0 +1,1 @@
+// four stored digits, manual increments, active reel movement, completion signal

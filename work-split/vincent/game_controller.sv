@@ -1,0 +1,1 @@
+// fsm, active reel, spin acceptance, result handling

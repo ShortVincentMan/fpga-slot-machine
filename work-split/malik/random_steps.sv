@@ -1,0 +1,1 @@
+// generate and latch a step target for each reel

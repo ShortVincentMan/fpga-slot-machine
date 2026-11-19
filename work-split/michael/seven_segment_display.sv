@@ -1,0 +1,1 @@
+// multiplexing, digit decoding, reel blanking during blinking, credit sleection

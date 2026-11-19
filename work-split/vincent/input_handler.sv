@@ -1,0 +1,1 @@
+// sync inputs; debounce controls; generate single activation pulses
