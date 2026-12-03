@@ -65,15 +65,15 @@ assign blink_finished = blink_tick && (blink_cnt == BW'(BLINK_TICKS - 1));
 always_comb begin
     next_state = state;
     unique case (state)
-        IDLE: if (spin_pulse && !credits_zero) next state = SPINNING;
+        IDLE: if (spin_pulse && !credits_zero) next_state = SPINNING;
         SPINNING: if (reel_done && !load_steps) next_state = STOPPING;
         STOPPING: if (blink_finished) begin
-            if (last_reel) next state = CHECK_RESULT;
+            if (last_reel) next_state = CHECK_RESULT;
             else next_state = SPINNING;
         end
         CHECK_RESULT: if (is_jackpot) next_state = WIN;
         else next_state = LOSE;
-        WIN: next_state = WIN // reset to play again
+        WIN: next_state = WIN; // reset to play again
         LOSE: next_state = IDLE;
         default: next_state = IDLE;
     endcase
@@ -88,7 +88,7 @@ always_ff @(posedge clk) begin
         win_pulse <= 1'b0;
         lose_pulse <= 1'b0;
     end else begin
-        state <= next_state
+        state <= next_state;
         load_steps <= 1'b0;
         win_pulse <= 1'b0;
         lose_pulse <= 1'b0;
@@ -117,7 +117,7 @@ always_ff @(posedge clk) begin
 end
 
 always_comb begin
-    spin_en = (state == SPINNING):
+    spin_en = (state == SPINNING);
     blink_mask = (state == STOPPING) ? (4'b1000 >> reel_idx) : 4'b0000;
     jackpot = (state == WIN);
     busy = (state == SPINNING) || (state == STOPPING) || (state == CHECK_RESULT);

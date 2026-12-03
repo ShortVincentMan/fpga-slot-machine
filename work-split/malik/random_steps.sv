@@ -3,7 +3,7 @@
 
 module random_steps(
 
-    input logic slow_clk, //Slow Clock
+    input logic clk, //100 MHz board clock (was slow_clk)
     input logic reset, //Active-high reset
 
     output logic [5:0] step_target //Value from 28 to 38
@@ -19,12 +19,14 @@ module random_steps(
     //Feedback comes from selected bits of the lfsr (Linear Feedback Shift Register)
     //  Bits that change in a predictable pattern every time the clock ticks.
 
-    assign feedback = lsfr[7] ^ lfsr[5] ^ lfsr[4] ^ lfsr[3];
+    assign feedback = lfsr[7] ^ lfsr[5] ^ lfsr[4] ^ lfsr[3];
 
 
-    //Update the LFSR on every rising edge on slow clock
+    //Update the LFSR on every rising edge of the board clock.
+    //It runs millions of times per second, so the value caught when
+    //the player presses the button is effectively random.
 
-    always_ff @(posedge slow_clk or posedge reset) begin
+    always_ff @(posedge clk) begin
         if(reset) begin
             //The starting value must not be zero
             lfsr <= 8'b0000_0001;

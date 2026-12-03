@@ -5,8 +5,9 @@ module debounce #(parameter int N = 1_000_000) (
     input logic in,
     output logic out = 0
 );
-    logic s0 = 0,
-    logic s1 = 0,
+    logic s0 = 0;
+    logic s1 = 0;
+    logic [$clog2(N)-1:0] cnt = 0;
     always_ff @(posedge clk) begin
         s0 <= in;
         s1 <= s0;
@@ -15,43 +16,44 @@ module debounce #(parameter int N = 1_000_000) (
         else if (cnt == N-1)
             begin
                 out <= s1;
-                cnt <= out;
+                cnt <= 0;
             end
-        else   
+        else
             cnt <= cnt + 1;
     end
 endmodule
 
 module input_handler #(parameter int DB = 1_000_000) (
     input logic clk,
-    input logic btnC,
-    input logic [5:0] sw,
-    output logic spin_pulse,
-    output logic [3:0] reel_step,
-    output logic enable,
-    output logic show_credit
+    input logic [5:0] sw_raw,       // S0-S5 straight from the board
+    input logic btnC_raw,           // center button straight from the board
+    input logic busy,               // from game_controller: spin in progress
+    output logic game_en,           // S0 (synced)
+    output logic spin_pulse,        // one clock pulse per center press
+    output logic [3:0] inc_pulse,   // S1-S4: one pulse per flip up, blocked while busy
+    output logic show_credits       // S5, blocked while busy
 );
-    logic btn_db = 0;
+    logic btn_db;
     logic btn_prev = 0;
-    logic [3:0] sw_db = 0;
+    logic [3:0] sw_db;
     logic [3:0] sw_prev = 0;
-    debounce #(DB) u_btn (.clk(clk), .in(btnC), .out(btn_db));
+    debounce #(DB) u_btn (.clk(clk), .in(btnC_raw), .out(btn_db));
     for (genvar i = 0; i < 4; i++) begin : g_sw
-        debounce #(DB) u_sw (.clk(clk), .in(sw[i+1]), .out(sw_db[i]));
+        debounce #(DB) u_sw (.clk(clk), .in(sw_raw[i+1]), .out(sw_db[i]));
     end
 
     logic [1:0] s0_sync = 0;
     logic [1:0] s5_sync = 0;
 
     always_ff @(posedge clk) begin
-        s0_sync <= {s0_sync[0], sw[0]};
-        s5_sync <= {s5_sync[0], sw[5]};
+        s0_sync <= {s0_sync[0], sw_raw[0]};
+        s5_sync <= {s5_sync[0], sw_raw[5]};
         btn_prev <= btn_db;
         sw_prev <= sw_db;
     end
 
     assign spin_pulse = btn_db & ~btn_prev;
-    assign reel_step = sw_db & ~sw_prev;
-    assign enable = s0_sync[1];
-    assign show_credit = s5_sync[1];
+    assign inc_pulse = (sw_db & ~sw_prev) & {4{~busy}};
+    assign game_en = s0_sync[1];
+    assign show_credits = s5_sync[1] & ~busy;
 endmodule
