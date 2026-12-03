@@ -4,8 +4,15 @@
 
 module reel_engine (
 
-    input logic slow_clk,
+    input logic clk,        //100 MHz board clock (was slow_clk)
     input logic reset,
+
+    //One-clock pulse from timing_enables, 10 times a second.
+    //A spinning reel moves one step only on clocks where this is 1.
+    input logic spin_tick,
+
+    //1 when manual setup (S1-S4) is allowed, i.e. the FSM is not busy
+    input logic setup_enable,
 
     //Setup Inputs
 
@@ -42,7 +49,7 @@ module reel_engine (
     //High while a reel is spinning
     output logic busy,
 
-    //High for one slow-clock cycle cycle when a reel finishes
+    //High for one clock cycle when a reel finishes
     output logic reel_done
 
 );
@@ -59,7 +66,7 @@ module reel_engine (
 
     //REEL STATE AND COUNTER LOGIC 
 
-    always_ff @(posedge slow_clk or posedge reset) begin
+    always_ff @(posedge clk) begin
         if(reset) begin
             reel_0 <= 4'd0;
             reel_1 <= 4'd0;
@@ -82,6 +89,7 @@ module reel_engine (
             //IF REEL IS SPINNING, MOVE One
 
             if(busy) begin 
+              if(spin_tick) begin   //only step on a spin tick
                 case(active_reel)
 
                     2'd0: begin
@@ -130,6 +138,7 @@ module reel_engine (
                 else begin
                     step_count <= step_count + 1'b1;
                 end 
+              end
             end
 
             //Start Spinning A Reel When Board Is Idle

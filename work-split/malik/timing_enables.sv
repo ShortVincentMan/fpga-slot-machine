@@ -5,7 +5,7 @@ module timing_enables #(
 
     parameter int CLOCK_HZ = 100_000_000, //Clock Frequency 
 
-    parameter int SLOW_CLOCK_HZ = 10, //Cycles Per Second
+    parameter int SPIN_TICK_HZ = 10, //Reel steps per second
 
     parameter int DISPLAY_TICK_HZ = 4_000, //Refreshses Per Second
 
@@ -16,14 +16,16 @@ module timing_enables #(
     input logic clk, // 100 Mhz Board Clock
     input logic reset, //Activate-High reset
 
-    output logic slow_clock //Slow Clock for Digits/Reels
+    output logic spin_tick, //One-Board-Clock-Cycle pulse, 10 per second, steps the reels
     output logic display_tick, //One-Board-Clock-Cycle 
     output logic blink_tick //One-Board-Clock Cyle 
 
 );
 
-    //Slow_clk changes value every half period of time 
-    localparam int SLOW_HALF_COUNT = CLOCK_HZ / (2 * SLOW_CLOCK_HZ);
+    //Board clocks between spin ticks
+    //(was a divided slow_clk; a one-clock enable pulse keeps the whole
+    // design on the single 100 MHz clock so no FSM pulse is missed)
+    localparam int SPIN_COUNT = CLOCK_HZ / SPIN_TICK_HZ;
 
     localparam int DISPLAY_COUNT = CLOCK_HZ / DISPLAY_TICK_HZ;
 
@@ -31,34 +33,35 @@ module timing_enables #(
 
 
     //Minimum width of 1 makes it so that 0-width counter isnt needed
-    localparam int SLOW_WIDTH = (SLOW_HALF_COUNT <= 1) ? 1 : $clog2(SLOW_HALF_COUNT);
+    localparam int SPIN_WIDTH = (SPIN_COUNT <= 1) ? 1 : $clog2(SPIN_COUNT);
 
     localparam int DISPLAY_WIDTH = (DISPLAY_COUNT <= 1) ? 1 : $clog2(DISPLAY_COUNT);
 
     localparam int BLINK_WIDTH = (BLINK_COUNT <= 1) ? 1 : $clog2(BLINK_COUNT);
 
-    logic [SLOW_WIDTH - 1:0] slow_counter;
+    logic [SPIN_WIDTH - 1:0] spin_counter;
     logic [DISPLAY_WIDTH - 1:0] display_counter;
     logic [BLINK_WIDTH - 1:0] blink_counter;
 
 
 
-    //SLOW CLOCK
+    //Pulse for reel steps (same pattern as the other two ticks)
 
     always_ff @(posedge clk) begin
 
         if(reset) begin
-            slow_counter <= '0;
-            slow_clk <= 1'b0;
+            spin_counter <= '0;
+            spin_tick <= 1'b0;
         end
 
-        else if (slow_counter == SLOW_HALF_COUNT - 1) begin
-            slow_counter <= '0;
-            slow_clk <= ~slow_clk;
+        else if (spin_counter == SPIN_COUNT - 1) begin
+            spin_counter <= '0;
+            spin_tick <= 1'b1;
         end
 
         else begin
-            slow_counter <= slow_counter + 1'b1;
+            spin_counter <= spin_counter + 1'b1;
+            spin_tick <= 1'b0;
         end
     end
 
