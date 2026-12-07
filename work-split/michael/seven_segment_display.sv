@@ -1,3 +1,4 @@
+`timescale 1ns / 1ps
 module seven_segment_display #(
     parameter integer CLOCK_FREQ = 100_000_000,
 

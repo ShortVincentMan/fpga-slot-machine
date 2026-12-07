@@ -1,3 +1,4 @@
+`timescale 1ns / 1ps
 // generate reel/blink timing pulses 
 // Use slow clock from Lab 5-8 and edit it so that it takes its time with each digit on the board
 

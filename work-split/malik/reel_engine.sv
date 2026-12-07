@@ -1,3 +1,4 @@
+`timescale 1ns / 1ps
 // four stored digits, manual increments, active reel movement, completion signal
 // Have it so that it is moving one at a time like a normal slot machine
 // 

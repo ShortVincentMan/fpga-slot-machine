@@ -1,3 +1,4 @@
+`timescale 1ns / 1ps
 // generate and latch a step target for each reel
 // Make it so that the numbers are random throughout the board
 

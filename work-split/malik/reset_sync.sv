@@ -1,3 +1,4 @@
+`timescale 1ns / 1ps
 module reset_sync(
 
     //Clock is used by modules being reset
