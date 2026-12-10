@@ -1,0 +1,24 @@
+#-----------------------------------------------------------
+# Vivado v2025.1 (64-bit)
+# SW Build 6140274 on Thu May 22 00:12:29 MDT 2025
+# IP Build 6138677 on Thu May 22 03:10:11 MDT 2025
+# SharedData Build 6139179 on Tue May 20 17:58:58 MDT 2025
+# Start of session at: Thu Dec 10 12:02:32 2026
+# Process ID         : 1592
+# Current directory  : C:/Users/vrle/slot-machine/slot-machine.runs/synth_1
+# Command line       : vivado.exe -log slot_machine_top.vds -product Vivado -mode batch -messageDb vivado.pb -notrace -source slot_machine_top.tcl
+# Log file           : C:/Users/vrle/slot-machine/slot-machine.runs/synth_1/slot_machine_top.vds
+# Journal file       : C:/Users/vrle/slot-machine/slot-machine.runs/synth_1\vivado.jou
+# Running On         : ENG-20-100-04n
+# Platform           : Windows Server 2016 or Windows 10
+# Operating System   : 26300
+# Processor Detail   : Intel(R) Core(TM) i5-14500
+# CPU Frequency      : 2611 MHz
+# CPU Physical cores : 14
+# CPU Logical cores  : 20
+# Host memory        : 16851 MB
+# Swap memory        : 2550 MB
+# Total Virtual      : 19401 MB
+# Available Virtual  : 4594 MB
+#-----------------------------------------------------------
+source slot_machine_top.tcl -notrace
